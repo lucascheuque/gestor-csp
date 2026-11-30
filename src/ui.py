@@ -4,6 +4,13 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 RED='#B62F46'; GREY='#C8BEC2'
+
+
+def clp(x):
+    return 'N/D' if pd.isna(x) else '$' + f'{x:,.0f}'.replace(',', '.')
+
+def pct(x):
+    return 'N/D' if pd.isna(x) else f'{x:.1f}%'.replace('.', ',')
 def heading(title,description):
     st.markdown('<div class="csp-eyebrow">Gestor CSP · Gestión de restaurante</div>',unsafe_allow_html=True)
     st.title(title);st.caption(description)
