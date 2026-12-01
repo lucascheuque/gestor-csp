@@ -3,21 +3,23 @@ st.set_page_config(page_title='Gestor CSP',page_icon='🍽️',layout='wide',ini
 import pandas as pd
 from src.data import ROOT,COLS,demo,empty,workbook,sales_file,login,supabase_data
 from src.kpis import period,bills,cost_analysis
-from src.ui import heading
+from src.ui import heading, source_banner
 from views import reports
 st.markdown('<style>'+ (ROOT/'assets/style.css').read_text()+'</style>',unsafe_allow_html=True)
 with st.sidebar:
-    st.image(str(ROOT/'assets/logo.png'),width=190)
-    st.caption('GESTIÓN DE RESTAURANTE · GRUPO 12')
+    st.image(str(ROOT/'assets/logo.png'),width=185)
+    st.markdown('<div class="csp-brand">GESTOR CSP · GRUPO 12</div><div class="csp-nav-label">Menú principal</div>',unsafe_allow_html=True)
     page=st.radio('Navegación',['Reportes','Ventas','Compras & Gastos','Recetas','Ingredientes','Proveedores','Importación de datos'],label_visibility='collapsed')
-    st.divider();source=st.radio('Fuente de información',['Demostración','Archivos importados','Supabase'],key='source')
-    target=st.number_input('Meta Food Cost (%)',min_value=1,max_value=100,value=35)
-    confirmed=st.checkbox('Confirmo unidades de compra y recetas por porción',help='Si no hay columna unidad_compra, se supone compra en kg, L o unidades según el catálogo. Confirma también que las recetas representan una porción completa y que los montos usan la misma base tributaria.')
-    st.caption('No modifica las ventas ni el inventario de FUDO.')
+    st.divider()
+    with st.expander('Configuración y fuente de datos',expanded=False):
+        source=st.selectbox('Fuente de información',['Demostración','Archivos importados','Supabase'],key='source')
+        target=st.number_input('Meta Food Cost (%)',min_value=1,max_value=100,value=35)
+        confirmed=st.checkbox('Confirmo unidades de compra y recetas por porción',help='Si no hay columna unidad_compra, se supone compra en kg, L o unidades según el catálogo. Confirma también que las recetas representan una porción completa y que los montos usan la misma base tributaria.')
+    st.caption('Consulta y análisis · No modifica FUDO.')
 if source=='Demostración':
-    data=demo();st.caption('DEMO ACADÉMICA · Datos de ejemplo de la planilla del grupo 12')
+    data=demo();source_banner('DEMOSTRACIÓN','Datos académicos del grupo 12 · No son datos reales en vivo')
 elif source=='Archivos importados':
-    data=st.session_state.get('uploaded_data',{k:empty(k) for k in COLS});st.caption('ARCHIVOS · Datos de esta sesión, no guardados en Supabase')
+    data=st.session_state.get('uploaded_data',{k:empty(k) for k in COLS});source_banner('ARCHIVOS IMPORTADOS','Datos de esta sesión · No guardados en Supabase')
 else:
     try:cfg=st.secrets['supabase'];url=cfg['url'];key=cfg['anon_key']
     except Exception:
@@ -36,7 +38,7 @@ else:
         try:
             with st.spinner('Consultando Supabase…'):st.session_state.live_data=supabase_data(url,key,st.session_state.access_token)
         except Exception as e:st.error(str(e));st.stop()
-    data=st.session_state.live_data;st.caption('SUPABASE · Consulta de solo lectura')
+    data=st.session_state.live_data;source_banner('SUPABASE','Consulta de solo lectura')
 if page=='Importación de datos':
     heading('Importación de datos','Usa los registros existentes. No vuelvas a escribir las ventas del restaurante.')
     st.info('Carga la planilla normalizada del grupo 12 o un archivo de ventas exportado y adaptado a sus seis columnas. La integración directa con FUDO todavía requiere su archivo real o acceso API.')
@@ -78,6 +80,7 @@ if page=='Importación de datos':
 v,c,ing,rec,prov=[data[k] for k in ['ventas','compras','ingredientes','recetas','proveedores']]
 all_dates=pd.concat([v.fecha,c.fecha_emision]).dropna();today=pd.Timestamp.today().normalize();lo=all_dates.min() if len(all_dates) else today;hi=all_dates.max() if len(all_dates) else today
 with st.sidebar:
+    st.markdown('<div class="csp-nav-label">Período de análisis</div>',unsafe_allow_html=True)
     dates=st.date_input('Período de análisis',value=(lo.date(),hi.date()),min_value=min(lo,today).date(),max_value=max(hi,today).date(),key='period_'+source)
 if not isinstance(dates,(tuple,list)) or len(dates)!=2:st.info('Selecciona la fecha inicial y final.');st.stop()
 start,end=dates;v=period(v,'fecha',start,end);cp=period(c,'fecha_emision',start,end);b=bills(cp);costs=period(c,'fecha_emision',c.fecha_emision.min() if len(c) else start,end);p,consumption=cost_analysis(v,rec,ing,costs,confirmed,target)
