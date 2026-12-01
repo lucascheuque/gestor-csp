@@ -3,12 +3,13 @@ import pandas as pd
 from src.importer import load_excel_by_module, save_to_supabase, preview_dataframe, EXPECTED_SHEETS
 from src.auth import require_auth, is_supabase_configured, get_access_token
 from src.data import workbook, sales_file, normalize, COLS
-from src.ui import heading
+from src.ui import heading, cards
 
 def render():
     require_auth()
     heading('Importación de datos', 'Reutiliza datos de FUDO y la planilla del grupo 12, sin volver a digitar ventas.')
 
+    cards([('01 · Exporta', 'FUDO', 'Descarga los datos existentes.', '', 'doc'), ('02 · Importa', 'Excel / CSV', 'Selecciona y valida las columnas.', '', 'stock'), ('03 · Analiza', 'KPI', 'Consulta el dashboard con los datos cargados.', '', 'chart')])
     with st.expander('Columnas requeridas por hoja', expanded=False):
         req = {
             'Ventas': 'fecha, tipo_venta (PLATO/PRODUCTO), nombre_producto, cantidad, monto_venta, medio_pago, origen',

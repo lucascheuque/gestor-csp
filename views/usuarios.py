@@ -1,6 +1,6 @@
 import streamlit as st
 import pandas as pd
-from src.ui import heading
+from src.ui import heading, cards, section
 from src.auth import require_role, is_authenticated
 from src.data import COLS
 import requests
@@ -64,7 +64,8 @@ def render():
     
     df = pd.DataFrame(users)
     
-    st.subheader('Lista de usuarios')
+    cards([('Usuarios', len(df), 'Cuentas disponibles', '', 'doc'), ('Gerentes', int(df.rol.eq('Gerente').sum()), 'Gestión autorizada', '', 'target'), ('Administradores', int(df.rol.eq('Administrador').sum()), 'Cuentas de administración', '', 'stock')])
+    section('Lista de usuarios', 'Filtra las cuentas por rol y administra sus permisos.')
     
     col1, col2 = st.columns([3, 1])
     with col1:

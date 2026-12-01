@@ -1,5 +1,5 @@
 import streamlit as st
-from src.ui import heading
+from src.ui import heading, section
 from src.auth import require_auth, get_current_user
 
 
@@ -11,7 +11,7 @@ def render():
     user = get_current_user()
     usuario_actual = st.session_state.get('auth_user', {})
     
-    st.subheader('Preferencias visuales')
+    section('Preferencias visuales', 'Personaliza la apariencia de tu espacio de trabajo.')
     
     tema_actual = usuario_actual.get('tema', 'claro')
     tema_nuevo = st.radio(
@@ -41,12 +41,14 @@ def render():
     
     st.divider()
     
-    st.subheader('Navegación personalizada')
+    section('Navegación personalizada', 'Organiza tus accesos más utilizados.')
     
     orden_actual = usuario_actual.get('orden_paginas')
-    orden_base = ['Dashboard', 'Ventas', 'Compras & Gastos', 'Detalle de Boleta', 'Inventario', 'Reportes', 'Usuarios', 'Configuración']
+    orden_base = ['Dashboard', 'Ventas', 'Compras & Gastos', 'Detalle de Boleta', 'Recetas', 'Inventario', 'Proveedores', 'Reportes', 'Importación de datos', 'Usuarios', 'Configuración']
+    if user.get('rol') != 'Gerente':
+        orden_base.remove('Usuarios')
     
-    st.caption('Arrastra o usa las flechas para personalizar el orden de las páginas en el sidebar.')
+    st.caption('Selecciona las páginas en el orden deseado. Las demás aparecerán al final.')
     
     if 'orden_personalizado' not in st.session_state:
         st.session_state.orden_personalizado = list(orden_actual) if orden_actual else orden_base
@@ -54,7 +56,7 @@ def render():
     nuevo_orden = st.multiselect(
         'Selecciona el orden de las páginas:',
         options=orden_base,
-        default=st.session_state.orden_personalizado,
+        default=[x for x in st.session_state.orden_personalizado if x in orden_base],
         key='seleccion_orden'
     )
     
@@ -74,7 +76,7 @@ def render():
     
     st.divider()
     
-    st.subheader('Estado de la cuenta')
+    section('Estado de la cuenta', 'Datos de la sesión actual.')
     
     col1, col2 = st.columns(2)
     with col1:

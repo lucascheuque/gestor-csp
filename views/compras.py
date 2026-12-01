@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 import requests
-from src.ui import heading
+from src.ui import heading, section
 from src.auth import require_auth, get_access_token, get_current_user
 
 
@@ -65,7 +65,7 @@ def render():
     tab1, tab2 = st.tabs(['Nueva boleta', 'Histórico de boletas'])
 
     with tab1:
-        st.subheader('Registro de boleta de compra')
+        section('Registro de boleta de compra', 'Utiliza esta función solo cuando el dato no se encuentre disponible en FUDO.')
 
         proveedores = _fetch('proveedores', 'rut_proveedor,nombre', key=key, url=url) if supabase_ok else \
             st.session_state.get('uploaded_data', {}).get('proveedores', pd.DataFrame()).to_dict('records')
@@ -116,7 +116,7 @@ def render():
                 st.success(f'Boleta {num_boleta} registrada (modo demo).')
 
     with tab2:
-        st.subheader('Histórico de boletas')
+        section('Histórico de boletas', 'Registros de gestión operativa.')
         if supabase_ok:
             boletas = _fetch('boletas', '*', order='fecha_emision.desc', limit='50', key=key, url=url)
             if boletas:

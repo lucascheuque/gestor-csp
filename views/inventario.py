@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 import requests
-from src.ui import heading
+from src.ui import heading, cards, section
 from src.auth import require_auth, get_access_token, get_current_user
 
 
@@ -79,22 +79,24 @@ def render():
     agotados = len(df[df.stock_actual == 0])
     no_disponibles = len(df[~df.disponible.astype(str).str.upper().isin(['S', 'SI', 'SÍ', 'TRUE', '1'])])
 
-    col1, col2, col3, col4 = st.columns(4)
-    with col1:
-        st.metric('Ingredientes', total)
-    with col2:
-        st.metric('Stock bajo', bajo_stock, delta=f'-{bajo_stock}' if bajo_stock > 0 else None, delta_color='inverse')
-    with col3:
-        st.metric('Agotados', agotados)
-    with col4:
-        st.metric('No disponibles', no_disponibles)
+    cards([
+        ('Ingredientes', total, 'Catálogo disponible', '', 'stock'),
+        ('Stock bajo', bajo_stock, 'Requiere revisión', 'warn' if bajo_stock else 'good', 'alert'),
+        ('Agotados', agotados, 'Sin existencias', 'bad' if agotados else '', 'stock'),
+        ('No disponibles', no_disponibles, 'Ingredientes inactivos', '', 'doc'),
+    ])
 
     st.divider()
 
     # Tabla editable
-    st.subheader('Catálogo de ingredientes')
+    section('Catálogo de ingredientes', 'Consulta y ajusta las existencias por producto.')
+    q = st.text_input('Buscar ingrediente', placeholder='Nombre o código', key='csp_inv_search')
+    if q:
+        df_visible = df[df.nombre_ingrediente.astype(str).str.contains(q, case=False, regex=False) | df.cod_ingrediente.astype(str).str.contains(q, case=False, regex=False)]
+    else:
+        df_visible = df
 
-    for i, row in df.iterrows():
+    for i, row in df_visible.iterrows():
         cod = row['cod_ingrediente']
         bajo = row['stock_actual'] < row['stock_minimo']
         disponible = str(row.get('disponible', 'S')).upper() in ('S', 'SI', 'SÍ', 'TRUE', '1')
@@ -109,10 +111,10 @@ def render():
             with col3:
                 st.metric('Mínimo', f'{row["stock_minimo"]:,.2f}')
             with col4:
-                if bajo:
-                    st.error('⚠️ STOCK BAJO')
-                elif row['stock_actual'] == 0:
-                    st.error('🚫 AGOTADO')
+                if row['stock_actual'] == 0:
+                    st.error('Agotado')
+                elif bajo:
+                    st.warning('Stock bajo')
                 else:
                     st.success('OK')
             with col5:

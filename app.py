@@ -35,75 +35,23 @@ def _nav_button(label: str, is_active: bool, key: str, icon: str | None = None) 
     )
 
 
-def _render_login_view():
-    if is_authenticated():
-        st.info('Ya tienes una sesión activa.')
-        return
-
-    heading('Iniciar sesión', 'Ingresa tu RUT y contraseña para acceder al sistema.')
-
-    from src.auth import login_user
-
-    with st.form('login_form', clear_on_submit=False):
-        rut = st.text_input('RUT', placeholder='Ej: 12345678-9')
-        password = st.text_input('Contraseña', type='password')
-        submit = st.form_submit_button('Ingresar', type='primary', use_container_width=True)
-
-    if submit:
-        if not rut or not password:
-            st.error('Completa ambos campos.')
-        else:
-            login_user(rut.strip(), password)
-
-    st.divider()
-    st.caption('¿No tienes cuenta? Regístrate desde la opción "Registrarse" en el menú.')
-
-
-def _render_register_view():
-    if is_authenticated():
-        st.info('Ya tienes una sesión activa.')
-        return
-
-    heading('Registrarse', 'Crea tu cuenta de demostración.')
-    from src.auth import is_supabase_configured
-    if is_supabase_configured():
-        st.info('Para registrar una cuenta real, contacta al administrador. El registro público está deshabilitado hasta revisar los permisos de Supabase.')
-        return
-
-    from src.auth import register_user
-
-    with st.form('registro_form', clear_on_submit=False):
-        rut = st.text_input('RUT', placeholder='Ej: 12345678-9')
-        nombre = st.text_input('Nombre completo')
-        correo = st.text_input('Correo electrónico')
-        password = st.text_input('Contraseña', type='password')
-        rol = st.selectbox('Rol', ['Gerente', 'Administrador', 'Funcionario'])
-        submit = st.form_submit_button('Registrar', type='primary', use_container_width=True)
-
-    if submit:
-        if not rut or not nombre or not correo or not password:
-            st.error('Todos los campos son obligatorios.')
-        elif '@' not in correo:
-            st.error('Ingresa un correo electrónico válido.')
-        else:
-            register_user(rut.strip(), nombre.strip(), correo.strip(), password, rol)
-
-    st.divider()
-    st.caption('¿Ya tienes cuenta? Inicia sesión desde la opción "Iniciar sesión" en el menú.')
-
-
+# Acceso centralizado: las vistas comparten el mismo diseño del mockup.
 if not is_authenticated():
-    with st.sidebar:
-        st.image(str(ROOT / 'assets' / 'logo.png'), width=190)
-        st.caption('GESTIÓN DE RESTAURANTE · GRUPO 12')
-        auth_page = st.radio('Acceso', ['Iniciar sesión', 'Registrarse'], key='csp_auth_page')
+    from views.login import render as login_view
+    from views.registro import render as register_view
     from src.auth import is_supabase_configured
-    if not is_supabase_configured():
-        st.info('Modo demostración: usa únicamente datos y credenciales ficticios.')
-    if auth_page == 'Iniciar sesión':
-        _render_login_view()
-    else:
-        _render_register_view()
+    st.markdown('<span class="csp-auth-mode" aria-hidden="true"></span>', unsafe_allow_html=True)
+    with st.container(key='csp_auth_shell'):
+        st.image(str(ROOT / 'assets' / 'logo.png'), width=160)
+        st.markdown('<div class="csp-auth-kicker">GESTOR CSP · CON SABOR PERUANO</div>', unsafe_allow_html=True)
+        if not is_supabase_configured():
+            st.caption('Modo demostración · Usa solo datos ficticios.')
+        auth_page = st.radio('Acceso', ['Iniciar sesión', 'Registrarse'], horizontal=True, key='csp_auth_page', label_visibility='collapsed')
+        if auth_page == 'Iniciar sesión':
+            login_view()
+        else:
+            register_view()
+        st.markdown('<div class="csp-auth-footer">Gestión de restaurante · Grupo 12</div>', unsafe_allow_html=True)
     st.stop()
 
 if get_current_user().get('tema') == 'oscuro':
@@ -112,27 +60,28 @@ with st.sidebar:
     st.image(str(ROOT / 'assets' / 'logo.png'), width=190)
     st.markdown('<div class="csp-brand">GESTOR CSP · GRUPO 12</div>', unsafe_allow_html=True)
     user = get_current_user()
-    st.write(f'**Usuario:** {escape(str(user.get("rut", "-")))}')
-    st.write(f'**Rol:** {escape(str(user.get("rol", "-")))}')
+    st.markdown(f'<div class="csp-profile"><span class="csp-avatar" aria-hidden="true">{escape(str(user.get("nombre") or "U")[:1].upper())}</span><div><strong>{escape(str(user.get("nombre", "Usuario")))}</strong><small>{escape(str(user.get("rol", "-")))}</small></div></div>', unsafe_allow_html=True)
     st.divider()
 
     st.markdown('<div class="csp-menu-label">MENÚ PRINCIPAL</div>', unsafe_allow_html=True)
 
     orden_base = [
         'Dashboard',
-        'Importación de datos',
         'Ventas',
         'Compras & Gastos',
         'Detalle de Boleta',
+        'Recetas',
         'Inventario',
+        'Proveedores',
         'Reportes',
+        'Importación de datos',
         'Usuarios',
         'Configuración',
     ]
     orden_usuario = user.get('orden_paginas')
     paginas = [p for p in (orden_usuario or orden_base) if p in orden_base]
     paginas += [p for p in orden_base if p not in paginas]
-    if user.get('rol') not in ('Gerente','Administrador'):
+    if user.get('rol') != 'Gerente':
         paginas = [p for p in paginas if p != 'Usuarios']
 
     iconos_material = {
@@ -165,11 +114,12 @@ with st.sidebar:
                 st.session_state.pop(key, None)
         logout_user()
 
+st.sidebar.markdown('<div class="csp-menu-label">DATOS Y FILTROS</div>', unsafe_allow_html=True)
 source = st.sidebar.radio(
     'Fuente de información',
     ['Demostración', 'Archivos importados', 'Supabase'],
     key='source',
-    label_visibility='collapsed',
+    label_visibility='visible',
 )
 
 # -------------------- Carga de datos según fuente --------------------
@@ -263,22 +213,42 @@ elif page == 'Ventas':
     _render(v)
 elif page == 'Compras & Gastos':
     require_auth()
-    from views.compras import render as _render
-    _render()
+    modo_compras = st.radio('Vista de compras', ['Resumen y boletas importadas', 'Gestión de boletas'], horizontal=True, key='csp_compras_mode')
+    if modo_compras == 'Resumen y boletas importadas':
+        from views.reportes import purchases_view
+        purchases_view(b, c_detail)
+    else:
+        st.caption('Gestión operativa: utiliza registros de Supabase o de la sesión, no el filtro analítico.')
+        from views.compras import render as _render
+        _render()
 elif page == 'Detalle de Boleta':
     require_auth()
     from views.detalle_boleta import render as _render
     _render()
 elif page == 'Inventario':
     require_auth()
-    from views.inventario import render as _render
-    _render()
+    modo_inv = st.radio('Vista de inventario', ['Resumen y alertas', 'Ajustes de stock'], horizontal=True, key='csp_inventario_mode')
+    if modo_inv == 'Resumen y alertas':
+        from views.reportes import inventory_view
+        inventory_view(ing, consumption, max(1, (end-start).days+1))
+    else:
+        st.caption('Ajustes operativos: utiliza registros de Supabase o de la sesión.')
+        from views.inventario import render as _render
+        _render()
+elif page == 'Recetas':
+    require_auth()
+    from views.reportes import recipes_view
+    recipes_view(p, rec, target, confirmed)
+elif page == 'Proveedores':
+    require_auth()
+    from views.reportes import suppliers_view
+    suppliers_view(prov, b)
 elif page == 'Reportes':
     require_auth()
     from views.reportes import render as _render
     _render(v, b, ing, p, rec, prov, c_detail, None, start, end, target, consumption, confirmed)
 elif page == 'Usuarios':
-    require_role(['Gerente', 'Administrador'])
+    require_role(['Gerente'])
     from views.usuarios import render as _render
     _render()
 elif page == 'Configuración':
@@ -287,4 +257,4 @@ elif page == 'Configuración':
     _render()
 
 st.divider()
-st.caption('Con Sabor Peruano · Gestor CSP · Control gerencial (no es POS, no reemplaza a FUDO)')
+st.markdown('<div class="csp-footer">Con Sabor Peruano · Gestor CSP <span>Inteligencia de negocios · Complemento de FUDO</span></div>', unsafe_allow_html=True)

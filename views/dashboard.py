@@ -2,7 +2,7 @@ import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
 import plotly.express as px
-from src.ui import heading, cards, chart, RED, GREY, section
+from src.ui import heading, cards, chart, RED, GREY, section, pct, clp
 from views.resumen_visual import dashboard as resumen_visual
 from src.kpis import (
     kpi_food_cost, kpi_stock_coverage, kpi_ventas, kpi_compras_pendientes,

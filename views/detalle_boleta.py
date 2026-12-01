@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 import requests
-from src.ui import heading
+from src.ui import heading, cards, clp
 from src.auth import require_auth, get_access_token, get_current_user
 
 
@@ -88,7 +88,7 @@ def render():
     selected_num = st.selectbox('Seleccionar boleta', list(boleta_opts.keys()), key='det_boleta_num')
     boleta = boleta_opts[selected_num]
 
-    st.write(f'**Proveedor:** {boleta.get("rut_proveedor", "-")}  |  **Fecha:** {boleta.get("fecha_emision", "-")}  |  **Total:** ${boleta.get("total", 0):,.0f}')
+    cards([('Proveedor', str(boleta.get('rut_proveedor', '-')), 'RUT del proveedor', '', 'doc'), ('Fecha', str(boleta.get('fecha_emision', '-')), 'Emisión de la boleta', '', 'doc'), ('Monto total', clp(pd.to_numeric(boleta.get('total'), errors='coerce')), 'CLP', '', 'wallet')])
 
     # Obtener detalles de la boleta
     detalles = _fetch('detalle_boleta', '*', filters={'num_boleta': selected_num}, key=key, url=url) if supabase_ok else \

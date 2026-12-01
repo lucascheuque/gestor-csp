@@ -45,10 +45,7 @@ def dashboard_view(v, b, ing, p, start, end, target):
         ('Stock bajo', str(len(low_stock(ing))), 'Ingredientes activos', 'warn' if len(low_stock(ing)) else 'good'),
     ]
 
-    for nombre, valor, nota, estado in kpi_items:
-        css_class = 'good' if estado == 'good' else ('warn' if estado == 'warn' else 'bad')
-        emoji = '✅' if estado == 'good' else ('⚠️' if estado == 'warn' else '❌')
-        cards([(f'{emoji} {nombre}', valor, nota, css_class)])
+    cards([(nombre, valor, nota, estado if estado in ('good', 'warn', 'bad') else '') for nombre, valor, nota, estado in kpi_items])
 
     st.divider()
 
@@ -206,6 +203,7 @@ def render(v, b, ing, p, rec, prov, detalle_boleta, detalle_venta, start, end, t
         consumption = pd.DataFrame(columns=['cod_ingrediente', 'consumo_teorico'])
     from views.resumen_visual import dashboard as resumen_visual
 
+    heading('Centro de reportes', 'Consulta indicadores por área y descarga informes para la gestión.')
     tab_names = ['Resumen (Dashboard)', 'Ventas', 'Recetas', 'Inventario', 'Compras', 'Proveedores', 'Exportar Excel']
     tabs = st.tabs(tab_names)
 
