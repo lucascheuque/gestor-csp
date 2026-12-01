@@ -1,8 +1,114 @@
 .stApp {background:#FAF9FA; color:#282326;}
 [data-testid="stSidebar"] {background:white;border-right:1px solid #E9E2E5;}
-[data-testid="stSidebar"] [role="radiogroup"] {gap:6px;}
-[data-testid="stSidebar"] [role="radiogroup"] label {padding:8px 5px;border-radius:8px;}
-[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {background:#F9E9ED; color:#B62F46; font-weight:650;}
+
+.csp-menu-label {
+  font-size:0.72rem;
+  font-weight:700;
+  color:#7A7074;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  margin:2px 0 8px 6px;
+}
+
+/* Radio buttons limpios sin círculo en el sidebar */
+[data-testid="stSidebar"] [role="radiogroup"] {
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  gap:0 !important;
+  min-height:38px !important;
+  height:38px !important;
+  padding:0 12px !important;
+  border-radius:10px !important;
+  margin:0 !important;
+  cursor:pointer !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label > span:first-child,
+[data-testid="stSidebar"] [role="radiogroup"] label > div:first-child:not(:last-child),
+[data-testid="stSidebar"] [role="radiogroup"] label input[type="radio"] {
+  display:none !important;
+  width:0 !important;
+  height:0 !important;
+  margin:0 !important;
+  padding:0 !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
+  background:#B62F46 !important;
+  color:#FFFFFF !important;
+  font-weight:650 !important;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) * {
+  color:#FFFFFF !important;
+}
+
+/* Posición y tamaño fijos para que ningún botón salte o suba al seleccionar otro */
+[data-testid="stSidebar"] .stButton {
+  margin:0 0 6px 0 !important;
+  padding:0 !important;
+}
+[data-testid="stSidebar"] .stButton > button {
+  width:100% !important;
+  min-height:40px !important;
+  height:40px !important;
+  display:flex !important;
+  justify-content:flex-start !important;
+  align-items:center !important;
+  gap:10px !important;
+  text-align:left !important;
+  border:none !important;
+  border-radius:10px !important;
+  padding:0 12px !important;
+  margin:0 !important;
+  box-shadow:none !important;
+  transform:none !important;
+}
+[data-testid="stSidebar"] .stButton > button > div,
+[data-testid="stSidebar"] .stButton > button p {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  text-align:left !important;
+  margin:0 !important;
+  padding:0 !important;
+}
+
+/* Botón NO seleccionado (secondary): transparente, sin fondo atenuado molesto */
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"] {
+  background:transparent !important;
+  color:#282326 !important;
+  font-weight:500 !important;
+}
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"]:hover,
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"]:focus,
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"]:active {
+  background:transparent !important;
+  color:#B62F46 !important;
+  border:none !important;
+  box-shadow:none !important;
+}
+
+/* Botón SELECCIONADO (primary): fondo rojo temático sólido y texto/ícono blancos */
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"],
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"]:hover,
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"]:focus,
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"]:active {
+  background:#B62F46 !important;
+  color:#FFFFFF !important;
+  font-weight:650 !important;
+  border:none !important;
+  box-shadow:none !important;
+}
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] *,
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] svg {
+  color:#FFFFFF !important;
+  fill:#FFFFFF !important;
+}
+
 .block-container {max-width:1440px;padding:2.5rem 2.6rem 3rem;}
 .csp-kpis {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin:12px 0 22px;}
 .csp-kpi {background:white;border:1px solid #E9E2E5;border-radius:14px;padding:17px;min-width:0;}
@@ -13,5 +119,15 @@
 .csp-kpi span {font-size:.77rem;color:#655B5F;display:block;}
 .csp-eyebrow {font-size:.75rem;font-weight:700;color:#B62F46;letter-spacing:.09em;text-transform:uppercase;}
 [data-testid="stVerticalBlockBorderWrapper"] {border-color:#E9E2E5!important;border-radius:14px!important;background:white;}
-@media(max-width:700px){.block-container{padding:3.5rem .9rem 2rem;}.csp-kpis{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));}.csp-kpi{padding:12px;}.csp-kpi strong{font-size:1.23rem;}h1{font-size:1.85rem!important;}[data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;}[data-testid="stColumn"]{flex:1 1 100%!important;min-width:0!important;width:100%!important;}[data-testid="stSidebar"]{max-width:85vw;}}
+
+@media(max-width:700px){
+  .block-container{padding:3.5rem .9rem 2rem;}
+  .csp-kpis{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));}
+  .csp-kpi{padding:12px;}
+  .csp-kpi strong{font-size:1.23rem;}
+  h1{font-size:1.85rem!important;}
+  [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;}
+  [data-testid="stColumn"]{flex:1 1 100%!important;min-width:0!important;width:100%!important;}
+  [data-testid="stSidebar"]{max-width:85vw;}
+}
 @media(max-width:360px){.csp-kpis{grid-template-columns:1fr;}}

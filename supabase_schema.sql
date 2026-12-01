@@ -242,3 +242,78 @@ ALTER TABLE detalle_venta ENABLE ROW LEVEL SECURITY;
 -- ============================================================
 -- FIN DEL SCRIPT
 -- ============================================================
+
+
+-- ============================================================
+-- COMPLEMENTO PARA SUPABASE: dim_calendario + políticas base
+-- Ejecutar DESPUÉS de supabase_schema.sql
+-- ============================================================
+
+-- 1. Poblar dim_calendario (2024-01-01 a 2027-12-31)
+INSERT INTO dim_calendario (
+    dim_id,
+    fecha,
+    dia_semana,
+    semana,
+    mes,
+    trimestre,
+    anio,
+    es_fin_de_semana
+)
+SELECT
+    TO_CHAR(d::date, 'YYYYMMDD')::INT AS dim_id,
+    d::date AS fecha,
+    CASE EXTRACT(ISODOW FROM d)
+        WHEN 1 THEN 'Lunes'
+        WHEN 2 THEN 'Martes'
+        WHEN 3 THEN 'Miércoles'
+        WHEN 4 THEN 'Jueves'
+        WHEN 5 THEN 'Viernes'
+        WHEN 6 THEN 'Sábado'
+        WHEN 7 THEN 'Domingo'
+    END AS dia_semana,
+    EXTRACT(WEEK FROM d)::INT AS semana,
+    CASE EXTRACT(MONTH FROM d)
+        WHEN 1 THEN 'Enero'
+        WHEN 2 THEN 'Febrero'
+        WHEN 3 THEN 'Marzo'
+        WHEN 4 THEN 'Abril'
+        WHEN 5 THEN 'Mayo'
+        WHEN 6 THEN 'Junio'
+        WHEN 7 THEN 'Julio'
+        WHEN 8 THEN 'Agosto'
+        WHEN 9 THEN 'Septiembre'
+        WHEN 10 THEN 'Octubre'
+        WHEN 11 THEN 'Noviembre'
+        WHEN 12 THEN 'Diciembre'
+    END AS mes,
+    EXTRACT(QUARTER FROM d)::INT AS trimestre,
+    EXTRACT(YEAR FROM d)::INT AS anio,
+    (EXTRACT(ISODOW FROM d) IN (6, 7)) AS es_fin_de_semana
+FROM GENERATE_SERIES('2024-01-01'::date, '2027-12-31'::date, '1 day'::interval) AS d
+ON CONFLICT (dim_id) DO NOTHING;
+
+-- 2. Políticas RLS iniciales (ajustar según roles/autenticación en producción)
+DROP POLICY IF EXISTS "allow_all_usuarios" ON usuarios;
+CREATE POLICY "allow_all_usuarios" ON usuarios FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "allow_all_ingredientes" ON ingredientes;
+CREATE POLICY "allow_all_ingredientes" ON ingredientes FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "allow_all_recetas" ON recetas;
+CREATE POLICY "allow_all_recetas" ON recetas FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "allow_all_detalle_receta" ON detalle_receta;
+CREATE POLICY "allow_all_detalle_receta" ON detalle_receta FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "allow_all_boletas" ON boletas;
+CREATE POLICY "allow_all_boletas" ON boletas FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "allow_all_detalle_boleta" ON detalle_boleta;
+CREATE POLICY "allow_all_detalle_boleta" ON detalle_boleta FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "allow_all_ventas" ON ventas;
+CREATE POLICY "allow_all_ventas" ON ventas FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "allow_all_detalle_venta" ON detalle_venta;
+CREATE POLICY "allow_all_detalle_venta" ON detalle_venta FOR ALL USING (true) WITH CHECK (true);
