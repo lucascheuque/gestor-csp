@@ -53,3 +53,86 @@
 @media(max-width:900px){.block-container{padding:3.4rem 1.4rem 2rem;}.csp-kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));}}
 @media(max-width:700px){.block-container{padding:3.6rem .85rem 2rem;}.csp-hero{padding:16px 15px;border-left-width:4px;}.csp-hero p{font-size:.81rem;}.csp-kpis{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));}.csp-kpi{padding:11px;}.csp-kpi strong{font-size:1.3rem;}.csp-kpi small{font-size:.75rem;}.csp-kpi-icon{width:25px;height:25px;}.csp-kpi-icon svg{width:15px;height:15px;}[data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;}[data-testid="stColumn"]{flex:1 1 100%!important;min-width:0!important;width:100%!important;}[data-testid="stSidebar"]{max-width:85vw;}.csp-section{align-items:flex-start;flex-direction:column;}.csp-source{font-size:.69rem;}}
 @media(max-width:360px){.csp-kpis{grid-template-columns:1fr;}}
+
+/* Navegación de Franco */
+.csp-menu-label {
+  font-size:0.72rem;
+  font-weight:700;
+  color:#7A7074;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  margin:2px 0 8px 6px;
+}
+
+/* Posición y tamaño fijos para que ningún botón salte o suba al seleccionar otro */
+[data-testid="stSidebar"] .stButton {
+  margin:0 0 6px 0 !important;
+  padding:0 !important;
+}
+[data-testid="stSidebar"] .stButton > button {
+  width:100% !important;
+  min-height:40px !important;
+  height:40px !important;
+  display:flex !important;
+  justify-content:flex-start !important;
+  align-items:center !important;
+  gap:10px !important;
+  text-align:left !important;
+  border:none !important;
+  border-radius:10px !important;
+  padding:0 12px !important;
+  margin:0 !important;
+  box-shadow:none !important;
+  transform:none !important;
+}
+[data-testid="stSidebar"] .stButton > button > div,
+[data-testid="stSidebar"] .stButton > button p {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  text-align:left !important;
+  margin:0 !important;
+  padding:0 !important;
+}
+
+/* Botón NO seleccionado (secondary): transparente, sin fondo atenuado molesto */
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"] {
+  background:transparent !important;
+  color:#282326 !important;
+  font-weight:500 !important;
+}
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"]:hover,
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"]:focus,
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"]:active {
+  background:transparent !important;
+  color:#B62F46 !important;
+  border:none !important;
+  box-shadow:none !important;
+}
+
+/* Botón SELECCIONADO (primary): fondo rojo temático sólido y texto/ícono blancos */
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"],
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"]:hover,
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"]:focus,
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"]:active {
+  background:#B62F46 !important;
+  color:#FFFFFF !important;
+  font-weight:650 !important;
+  border:none !important;
+  box-shadow:none !important;
+}
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] *,
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] svg {
+  color:#FFFFFF !important;
+  fill:#FFFFFF !important;
+}
+
+
+.csp-kpi.bad {background:#FFF0F2;border-color:#E8B8C3;}.csp-kpi.bad strong{color:#A92840;}
+[data-testid="stSidebar"] .stButton > button {height:auto!important;min-height:40px!important;white-space:normal;}
+/* Tema oscuro: conservar contraste en tarjetas y paneles personalizados. */
+.stApp:has(.csp-dark){--csp-bg:#161316;--csp-paper:#241F23;--csp-ink:#F1E9ED;--csp-muted:#C9BBC1;--csp-line:#493D43;}
+.stApp:has(.csp-dark) [data-testid="stHeader"],.stApp:has(.csp-dark) [data-testid="stSidebar"],.stApp:has(.csp-dark) .csp-kpi,.stApp:has(.csp-dark) .csp-insight,.stApp:has(.csp-dark) [data-testid="stVerticalBlockBorderWrapper"]{background:var(--csp-paper);color:var(--csp-ink);}
+.stApp:has(.csp-dark) .csp-hero{background:var(--csp-paper);}.stApp:has(.csp-dark) .csp-kpi small{color:var(--csp-muted);}
+.stApp:has(.csp-dark) [data-testid="stSidebar"] [data-testid="stBaseButton-secondary"]{color:var(--csp-ink)!important;}
+@media(max-width:700px){[data-testid="stSidebar"] .stButton > button{min-height:44px!important;}}

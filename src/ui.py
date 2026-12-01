@@ -3,6 +3,12 @@ from io import BytesIO
 import pandas as pd
 import streamlit as st
 RED='#B62F46'; GREY='#C8BEC2'
+
+def clp(x):
+    return 'N/D' if pd.isna(x) else '$'+f'{x:,.0f}'.replace(',', '.')
+
+def pct(x):
+    return 'N/D' if pd.isna(x) else f'{x:.1f}%'.replace('.', ',')
 ICONS={
  'sales':'<path d="M3 17l6-6 4 4 8-9M15 6h6v6"/>',
  'wallet':'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M16 10h5v5h-5a2.5 2.5 0 010-5z"/>',
@@ -24,8 +30,8 @@ def cards(items):
     parts=[]
     for item in items:
         name,value,note,style,*extra=item
-        kind=extra[0] if extra else ('alert' if style=='warn' else 'chart')
-        style=style if style in ('good','warn') else ''
+        kind=extra[0] if extra else ('alert' if style in ('warn','bad') else 'chart')
+        style=style if style in ('good','warn','bad') else ''
         parts.append(f'<div class="csp-kpi {style}"><div class="csp-kpi-top"><small>{escape(str(name))}</small>{icon(kind)}</div><strong>{escape(str(value))}</strong><span class="csp-note">{escape(str(note))}</span></div>')
     st.markdown('<div class="csp-kpis">'+''.join(parts)+'</div>',unsafe_allow_html=True)
 def insight(title,detail,kind='alert'):
@@ -41,7 +47,7 @@ def stock_alerts(low,available=True):
         name=escape(str(r.nombre_ingrediente));u=escape(str(r.unidad))
         parts.append(f'<div class="csp-stock-item"><div class="csp-stock-title"><span>{name}</span><span class="csp-stock-tag">Reponer</span></div><div class="csp-stock-track"><i style="width:{ratio:.2f}%"></i></div><div class="csp-stock-meta">{r.stock_actual:g} / {r.stock_minimo:g} {u} · actual / mínimo</div></div>')
     st.markdown('<div class="csp-stock">'+''.join(parts)+'</div>',unsafe_allow_html=True)
-    if len(low)>5:st.caption(f'+ {len(low)-5} alertas adicionales en Ingredientes.')
+    if len(low)>5:st.caption(f'+ {len(low)-5} alertas adicionales en Inventario.')
 def chart(fig,height=320):
     fig.update_layout(height=height,margin=dict(l=12,r=12,t=34,b=20),legend_title_text='',paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',font=dict(color='#62575B',size=12,family='Arial, sans-serif'),legend=dict(orientation='h',y=1.05,x=0),hoverlabel=dict(bgcolor='white',font_color='#282326'),bargap=.29,separators=',.')
     fig.update_xaxes(showgrid=False,automargin=True,zeroline=False)

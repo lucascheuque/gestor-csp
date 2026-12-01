@@ -7,9 +7,9 @@ ROOT=Path(__file__).resolve().parents[1]
 COLS={
  'ventas':'fecha nombre_producto cantidad monto_venta medio_pago origen'.split(),
  'compras':'num_boleta rut_proveedor fecha_emision estado_pago estado_recepcion nombre_ingrediente cantidad_pedida cantidad_recibida precio_unitario'.split(),
- 'ingredientes':'cod_ingrediente nombre_ingrediente stock_actual unidad stock_minimo activo preparado'.split(),
+ 'ingredientes':'cod_ingrediente nombre_ingrediente stock_actual unidad stock_minimo activo disponible preparable'.split(),
  'recetas':'cod_receta nombre_receta cod_ingrediente cantidad unidad'.split(),
- 'proveedores':'rut_proveedor nombre telefono direccion email activo'.split(),
+ 'proveedores':'rut_proveedor nombre telefono direccion email activo disponible'.split(),
 }
 SHEETS={'ventas':'Entrada_Ventas','compras':'Entrada_Compras_Gastos','ingredientes':'Catálogo_Ingredientes','recetas':'Recetas_Cocina','proveedores':'Proveedores'}
 NUM={'ventas':['cantidad','monto_venta'],'compras':['cantidad_pedida','cantidad_recibida','precio_unitario'],'ingredientes':['stock_actual','stock_minimo'],'recetas':['cantidad'],'proveedores':[]}
@@ -17,14 +17,31 @@ DATES={'ventas':'fecha','compras':'fecha_emision'}
 
 def normalize(df,kind):
     df=df.copy().dropna(how='all');df.columns=[str(c).strip() for c in df.columns]
+    # Adaptación de las dos versiones del catálogo y de la planilla original.
+    if kind in ('ingredientes','recetas') and 'unidad' not in df and 'cod_unidad' in df:
+        df['unidad']=df['cod_unidad']
+    if kind=='ingredientes':
+        if 'preparable' not in df and 'preparado' in df:df['preparable']=df['preparado']
+        if 'disponible' not in df:df['disponible']=''
+        if 'activo' not in df:df['activo']=''  # no asumir que está activo
+    if kind=='proveedores':
+        for c in ['telefono','direccion','email','activo','disponible']:
+            if c not in df:df[c]=''
+    if kind=='ventas' and 'origen' not in df:df['origen']='Sin informar'
     missing=set(COLS[kind])-set(df.columns)
     if missing:raise ValueError(f'{kind}: faltan columnas {", ".join(sorted(missing))}')
     for c in NUM[kind]:
         df[c]=pd.to_numeric(df[c],errors='coerce')
         if df[c].isna().any() or (df[c]<0).any():raise ValueError(f'{kind}: {c} debe ser numérico y no negativo')
     if kind in DATES:
-        c=DATES[kind];df[c]=pd.to_datetime(df[c],errors='coerce').dt.normalize()
-        if df[c].isna().any():raise ValueError(f'{kind}: fecha inválida')
+        c=DATES[kind]
+        dt_series = pd.to_datetime(df[c], errors='coerce')
+        if dt_series.isna().any():raise ValueError(f'{kind}: fecha inválida')
+        # Preservar hora para análisis de horarios
+        if kind == 'ventas':
+            if 'hora_venta' not in df:
+                df['hora_venta'] = dt_series.dt.hour
+        df[c] = dt_series.dt.normalize()
     for c in COLS[kind]:
         if c not in NUM[kind] and c!=DATES.get(kind):df[c]=df[c].fillna('').astype(str).str.strip()
     for c in {'ventas':['nombre_producto'],'compras':['num_boleta','rut_proveedor','nombre_ingrediente'],'ingredientes':['cod_ingrediente','nombre_ingrediente','unidad'],'recetas':['cod_receta','nombre_receta','cod_ingrediente','unidad'],'proveedores':['rut_proveedor']}[kind]:
