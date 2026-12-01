@@ -1,8 +1,13 @@
 import streamlit as st
 import pandas as pd
 import requests
+<<<<<<< Updated upstream
 from src.ui import heading, section
 from src.auth import require_auth, get_access_token, get_current_user
+=======
+from src.ui import heading
+from src.auth import require_auth, get_access_token
+>>>>>>> Stashed changes
 
 
 def _supabase_headers(token):
@@ -54,6 +59,15 @@ def _post(table, data, key, url, token):
         return False, str(e)
 
 
+def _uploaded_df(key_name):
+    data = st.session_state.get('uploaded_data', {})
+    if isinstance(data, dict):
+        df = data.get(key_name)
+        if isinstance(df, pd.DataFrame) and not df.empty:
+            return df.copy()
+    return pd.DataFrame()
+
+
 def render():
     require_auth()
     heading('Compras & Gastos', 'Registro de boletas de compra a proveedores.')
@@ -67,14 +81,22 @@ def render():
     with tab1:
         section('Registro de boleta de compra', 'Utiliza esta función solo cuando el dato no se encuentre disponible en FUDO.')
 
-        proveedores = _fetch('proveedores', 'rut_proveedor,nombre', key=key, url=url) if supabase_ok else \
-            st.session_state.get('uploaded_data', {}).get('proveedores', pd.DataFrame()).to_dict('records')
+        prov_uploaded = _uploaded_df('proveedores')
+        proveedores = (
+            _fetch('proveedores', 'rut_proveedor,nombre', key=key, url=url)
+            if supabase_ok
+            else prov_uploaded.to_dict('records')
+        )
 
         if not proveedores:
             st.info('No hay proveedores registrados. Importe datos primero.')
             return
 
-        prov_opts = {p['nombre']: p['rut_proveedor'] for p in proveedores}
+        prov_opts = {p['nombre']: p['rut_proveedor'] for p in proveedores if p.get('nombre') and p.get('rut_proveedor')}
+        if not prov_opts:
+            st.info('No hay proveedores válidos disponibles.')
+            return
+
         col1, col2 = st.columns(2)
         with col1:
             prov_nombre = st.selectbox('Proveedor', list(prov_opts.keys()), key='compra_prov')
@@ -113,7 +135,7 @@ def render():
                     st.error(f'Error guardando boleta: {err}')
             else:
                 st.session_state.setdefault('boletas_demo', []).append(boleta)
-                st.success(f'Boleta {num_boleta} registrada (modo demo).')
+                st.success(f'Boleta {num_boleta} registrada (modo sesión/demo).')
 
     with tab2:
         section('Histórico de boletas', 'Registros de gestión operativa.')
@@ -124,8 +146,17 @@ def render():
             else:
                 st.info('Sin boletas registradas.')
         else:
+            uploaded_compras = _uploaded_df('compras')
             boletas_demo = st.session_state.get('boletas_demo', [])
+
+            frames = []
+            if not uploaded_compras.empty:
+                frames.append(uploaded_compras)
             if boletas_demo:
-                st.dataframe(pd.DataFrame(boletas_demo), use_container_width=True, hide_index=True)
+                frames.append(pd.DataFrame(boletas_demo))
+
+            if frames:
+                df_hist = pd.concat(frames, ignore_index=True)
+                st.dataframe(df_hist, use_container_width=True, hide_index=True)
             else:
-                st.info('Sin boletas en modo demo.')
+                st.info('Sin boletas en sesión ni en modo demo.')
